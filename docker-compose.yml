@@ -1,0 +1,32 @@
+services:
+  demo-api:
+    build: .
+    environment:
+      APP_MODE: ${APP_MODE:-vulnerable}
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  triage-agent:
+    build: .
+    depends_on:
+      demo-api:
+        condition: service_healthy
+    environment:
+      ALLOWED_HOSTS: "127.0.0.1,localhost,demo-api"
+    volumes:
+      - ./reports:/app/reports
+    command:
+      - python
+      - -m
+      - triage.cli
+      - --base-url
+      - http://demo-api:8000
+      - --alerts
+      - /app/alerts/sample_alerts.json
+      - --out
+      - /app/reports

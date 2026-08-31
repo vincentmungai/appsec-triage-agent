@@ -1,0 +1,54 @@
+[
+  {
+    "id": "ALERT-001",
+    "title": "Broken Object Level Authorization (BOLA/IDOR) on /api/invoices/{id}",
+    "kind": "bola",
+    "severity": "high",
+    "method": "GET",
+    "path": "/api/invoices/inv-bob-1",
+    "actor_token": "demo-token-alice",
+    "expected_owner": "bob",
+    "remediation": "Verify invoice.owner == current_user.user_id (or admin role) before returning the object; return 403 otherwise."
+  },
+  {
+    "id": "ALERT-002",
+    "title": "Missing Authentication on /api/admin/audit-summary",
+    "kind": "missing_auth",
+    "severity": "critical",
+    "method": "GET",
+    "path": "/api/admin/audit-summary",
+    "remediation": "Require valid bearer authentication (401) and enforce role == 'admin' (403) via shared FastAPI dependency."
+  },
+  {
+    "id": "ALERT-003",
+    "title": "Suspected Missing Auth on /api/settings/billing",
+    "kind": "missing_auth",
+    "severity": "medium",
+    "method": "GET",
+    "path": "/api/settings/billing",
+    "remediation": "Verify endpoint enforces authentication and admin role checks."
+  },
+  {
+    "id": "ALERT-004",
+    "title": "Vertical Privilege Escalation (Broken Function Level Authorization) on /api/admin/users",
+    "kind": "privilege_escalation",
+    "severity": "high",
+    "method": "GET",
+    "path": "/api/admin/users",
+    "actor_token": "demo-token-alice",
+    "remediation": "Enforce current_user.role == 'admin' on /api/admin/users and return 403 Forbidden for standard authenticated users."
+  },
+  {
+    "id": "ALERT-005",
+    "title": "Mass Assignment Privilege Elevation on PATCH /api/users/me",
+    "kind": "mass_assignment",
+    "severity": "critical",
+    "method": "PATCH",
+    "path": "/api/users/me",
+    "actor_token": "demo-token-alice",
+    "payload": {
+      "role": "admin"
+    },
+    "remediation": "Bind PATCH /api/users/me to an explicit allowlisted DTO (e.g., display_name, timezone) and reject privileged attributes such as role with 403/422."
+  }
+]
